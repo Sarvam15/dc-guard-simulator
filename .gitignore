@@ -33,3 +33,4 @@ npm-debug.log*
 .playwright-cli/
 playwright-report/
 test-results/
+.env*
