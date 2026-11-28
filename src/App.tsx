@@ -103,8 +103,10 @@ export default function App() {
 
   const handleReplayBoot = useCallback(() => {
     if (asciiContainerRef.current) {
-      gsap.set(asciiContainerRef.current, { opacity: 1 });
+      gsap.set(asciiContainerRef.current, { opacity: 0 });
     }
+    asciiRef.current?.setOpacity(0);
+    asciiRef.current?.setSpeed(0);
     setLandingRevealed(false);
     setIntroActive(true);
   }, []);
@@ -142,6 +144,7 @@ export default function App() {
       {/* Persistent Master WebGL Gradient ASCII Canvas (React Bits) */}
       <div
         ref={asciiContainerRef}
+        style={{ opacity: 0 }}
         className="fixed inset-0 z-0 pointer-events-auto select-none will-change-[opacity]"
       >
         <GradientASCII
@@ -150,11 +153,11 @@ export default function App() {
           shape="horizon"
           characters=" =+xX0S8#@<>/^"
           cellSize={18}
-          density={0.72}
-          glyphOpacity={0.7}
+          density={0.58}
+          glyphOpacity={0.42}
           glow={0.25}
-          speed={0.35}
-          gradientOpacity={0.25}
+          speed={0}
+          gradientOpacity={0.18}
           mouseInteraction={true}
           scrambleRadius={0.14}
           clickEffect="wave"
@@ -165,6 +168,7 @@ export default function App() {
       {introActive && (
         <UnifiedIntroFlow
           asciiRef={asciiRef}
+          asciiContainerRef={asciiContainerRef}
           onStartLandingEntrance={handleStartLandingEntrance}
           onComplete={handleCompleteIntro}
         />

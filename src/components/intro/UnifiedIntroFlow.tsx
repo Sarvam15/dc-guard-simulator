@@ -13,6 +13,7 @@ export interface UnifiedIntroFlowProps {
   onStartLandingEntrance: () => void;
   onComplete: () => void;
   asciiRef: React.RefObject<GradientASCIIHandle | null>;
+  asciiContainerRef: React.RefObject<HTMLDivElement | null>;
 }
 
 const BOOT_STEPS = [
@@ -47,6 +48,7 @@ export function UnifiedIntroFlow({
   onStartLandingEntrance,
   onComplete,
   asciiRef,
+  asciiContainerRef,
 }: UnifiedIntroFlowProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -69,8 +71,11 @@ export function UnifiedIntroFlow({
 
     masterTimelineRef.current?.kill();
 
+    if (asciiContainerRef.current) {
+      gsap.to(asciiContainerRef.current, { opacity: 1, duration: 0.25 });
+    }
     asciiRef.current?.setSpeed(0.35);
-    asciiRef.current?.setOpacity(0.25);
+    asciiRef.current?.setOpacity(0.22);
 
     onStartLandingEntrance();
 
@@ -104,24 +109,32 @@ export function UnifiedIntroFlow({
         window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
 
       if (prefersReduced) {
+        if (asciiContainerRef.current) {
+          gsap.set(asciiContainerRef.current, { opacity: 1 });
+        }
         asciiRef.current?.setSpeed(0.35);
-        asciiRef.current?.setOpacity(0.25);
+        asciiRef.current?.setOpacity(0.22);
         onStartLandingEntrance();
         onComplete();
         return;
       }
 
-      // Initial visual setup
+      // 1. Initial visual setup during opening animation:
+      // Keep arc invisible and inactive during the boot sequence
       gsap.set(cardRef.current, { opacity: 1, scale: 1 });
-      asciiRef.current?.setSpeed(0.4);
-      asciiRef.current?.setOpacity(0.35);
+      if (asciiContainerRef.current) {
+        gsap.set(asciiContainerRef.current, { opacity: 0 });
+      }
+      asciiRef.current?.setSpeed(0);
+      asciiRef.current?.setOpacity(0);
 
       const tl = gsap.timeline();
       masterTimelineRef.current = tl;
 
       let lastStepIdx = -1;
 
-      // --- STAGE 1: Calibration progress (1.5s) ---
+      // --- STAGE 1: Opening Boot Calibration Progress (1.5s) ---
+      // Runs on clean dark backdrop without background arc distraction
       tl.to(
         {},
         {
@@ -167,7 +180,7 @@ export function UnifiedIntroFlow({
         }
       );
 
-      // Brief pause at 100% to register system readiness
+      // Brief pause at 100% to confirm boot sequence readiness
       tl.call(() => {
         if (progressTextRef.current) progressTextRef.current.textContent = '100%';
         if (progressBarRef.current) progressBarRef.current.style.width = '100%';
@@ -182,46 +195,62 @@ export function UnifiedIntroFlow({
           }
         }
       });
-      tl.to({}, { duration: 0.22 });
+      tl.to({}, { duration: 0.2 });
 
-      // --- STAGE 2: Direct Dissolve into Landing Page ---
-      // 1. Boot Card dissolves upward smoothly
+      // --- STAGE 2: Opening Animation Finishes -> Arc Transition Animation Starts ---
+      // 1. Boot card dissolves upward smoothly
       tl.to(cardRef.current, {
         opacity: 0,
         scale: 0.98,
         y: -12,
-        duration: 0.38,
+        duration: 0.35,
         ease: 'power2.inOut',
       });
 
-      // 2. ASCII background smoothly transitions to landing page ambient speed & opacity
-      const opacityProxy = { val: 0.35, speed: 0.4 };
+      // 2. Arc transition animation starts:
+      // Fade in the arc container now that opening animation is done
+      if (asciiContainerRef.current) {
+        tl.to(
+          asciiContainerRef.current,
+          {
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+          },
+          '<'
+        );
+      }
+
+      // 3. Arc accelerates into surge warp and smoothly decelerates/halts into the landing page
+      tl.call(() => {
+        asciiRef.current?.setOpacity(0.22);
+      }, undefined, '<');
+
+      const speedProxy = { speed: 1.5 };
       tl.to(
-        opacityProxy,
+        speedProxy,
         {
-          val: 0.25,
           speed: 0.35,
-          duration: 0.45,
-          ease: 'power2.out',
+          duration: 0.85,
+          ease: 'power3.out',
           onUpdate: () => {
-            asciiRef.current?.setOpacity(opacityProxy.val);
-            asciiRef.current?.setSpeed(opacityProxy.speed);
+            asciiRef.current?.setSpeed(speedProxy.speed);
           },
         },
         '<'
       );
 
-      // 3. Trigger landing page entrance as card dissolves!
+      // 4. Trigger landing page element entrance smoothly alongside arc deceleration
       tl.call(() => {
         onStartLandingEntrance();
-      }, undefined, '<0.08');
+      }, undefined, '<0.1');
 
-      // 4. Fade out overlay container
+      // 5. Fade out overlay container
       tl.to(
         overlayRef.current,
         {
           opacity: 0,
-          duration: 0.42,
+          duration: 0.45,
           ease: 'power2.inOut',
           onComplete: () => {
             onComplete();
@@ -239,7 +268,7 @@ export function UnifiedIntroFlow({
       role="dialog"
       aria-modal="true"
       aria-label="System Initializing Boot Sequence"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080b]/80 backdrop-blur-md px-4 select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080b]/90 backdrop-blur-md px-4 select-none overflow-hidden"
     >
       <div
         ref={cardRef}
