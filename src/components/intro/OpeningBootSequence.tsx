@@ -89,8 +89,8 @@ export function OpeningBootSequence({ onComplete }: OpeningBootSequenceProps) {
     if (containerRef.current) {
       gsap.to(containerRef.current, {
         opacity: 0,
-        scale: 1.04,
-        duration: 0.45,
+        scale: 1.03,
+        duration: 0.32,
         ease: 'power3.inOut',
         onComplete,
       });
@@ -116,7 +116,7 @@ export function OpeningBootSequence({ onComplete }: OpeningBootSequenceProps) {
       tl.to(
         {},
         {
-          duration: 2.2,
+          duration: 1.8,
           ease: 'power2.inOut',
           onUpdate() {
             const p = this.progress();

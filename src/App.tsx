@@ -13,6 +13,7 @@ import { StudioHero } from './components/hero/StudioHero';
 import { ApparatusZoomStage } from './components/stage/ApparatusZoomStage';
 import { EngineeringDeepDive } from './components/education/EngineeringDeepDive';
 import { OpeningBootSequence } from './components/intro/OpeningBootSequence';
+import { GradientAsciiTransition } from './components/intro/GradientAsciiTransition';
 import { SIMULATION_CONFIG } from './config/simulationConfig';
 import { useSimulation } from './hooks/useSimulation';
 
@@ -20,7 +21,7 @@ export default function App() {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [presentationMode, setPresentationMode] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
-  const [bootSequenceActive, setBootSequenceActive] = useState(true);
+  const [phase, setPhase] = useState<'BOOT' | 'TRANSITION' | 'READY'>('BOOT');
 
   const {
     snapshot,
@@ -31,7 +32,7 @@ export default function App() {
     start,
   } = useSimulation({ autoStart: true });
 
-  useDashboardEntrance(scopeRef, !introOpen && !bootSequenceActive);
+  useDashboardEntrance(scopeRef, !introOpen && phase === 'READY');
 
   const handleTogglePresentationMode = useCallback(() => {
     setPresentationMode((prev) => {
@@ -46,11 +47,15 @@ export default function App() {
   }, []);
 
   const handleReplayBoot = useCallback(() => {
-    setBootSequenceActive(true);
+    setPhase('BOOT');
   }, []);
 
   const handleCompleteBoot = useCallback(() => {
-    setBootSequenceActive(false);
+    setPhase('TRANSITION');
+  }, []);
+
+  const handleCompleteTransition = useCallback(() => {
+    setPhase('READY');
     if (snapshot.state === 'IDLE') {
       start();
     }
@@ -76,8 +81,13 @@ export default function App() {
       className="min-h-screen bg-[#07080b] text-slate-100 flex flex-col font-sans"
     >
       {/* Cinematic Opening Boot Sequence */}
-      {bootSequenceActive && (
+      {phase === 'BOOT' && (
         <OpeningBootSequence onComplete={handleCompleteBoot} />
+      )}
+
+      {/* React Bits Gradient ASCII Cybernetic Transition Bridge */}
+      {phase === 'TRANSITION' && (
+        <GradientAsciiTransition onComplete={handleCompleteTransition} />
       )}
 
       {/* Studio Header */}

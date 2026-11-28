@@ -67,7 +67,7 @@ function usePrefersReducedMotion(): RefObject<boolean> {
 }
 
 /**
- * Stagger-fades `.dg-entrance` elements inside `scopeRef` on initial reveal.
+ * Stagger-fades `.dg-entrance` and hero elements inside `scopeRef` on initial reveal.
  */
 export function useDashboardEntrance(
   scopeRef: RefObject<Element | null>,
@@ -77,45 +77,122 @@ export function useDashboardEntrance(
 
   useGSAP(
     () => {
-      if (!enabled || hasPlayedRef.current || !scopeRef.current) {
+      if (!enabled) {
+        hasPlayedRef.current = false;
         return;
       }
 
-      const targets = scopeRef.current.querySelectorAll('.dg-entrance');
-      if (targets.length === 0) {
+      if (hasPlayedRef.current || !scopeRef.current) {
         return;
       }
 
-      runWithReducedMotion((reduceMotion) => {
-        hasPlayedRef.current = true;
+      const reduceMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
 
-        if (reduceMotion) {
-          gsap.set('.dg-entrance', {
-            opacity: 1,
-            y: 0,
-            clearProps: 'transform',
-          });
-          return;
-        }
+      hasPlayedRef.current = true;
 
-        const tl = gsap.timeline({
-          defaults: {
-            duration: MOTION_DURATIONS.entrance,
-            ease: MOTION_EASES.crisp,
-          },
+      const animTargets = [
+        'header',
+        '.hero-anim-pill',
+        '.hero-title-line',
+        '.hero-anim-narrative',
+        '.hero-anim-telemetry',
+        '.hero-anim-actions',
+        '.hero-anim-scroll',
+        '.dg-entrance',
+      ];
+
+      if (reduceMotion) {
+        gsap.set(animTargets, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          clearProps: 'opacity,transform',
         });
+        return;
+      }
 
+      const tl = gsap.timeline({
+        defaults: {
+          ease: MOTION_EASES.crisp,
+        },
+        onComplete: () => {
+          gsap.set(animTargets, { clearProps: 'opacity,transform' });
+        },
+      });
+
+      // 1. Navigation bar glides down
+      tl.fromTo(
+        'header',
+        { opacity: 0, y: -20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }
+      );
+
+      // 2. Hero micro-status pill
+      tl.fromTo(
+        '.hero-anim-pill',
+        { opacity: 0, scale: 0.88, y: -10 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'back.out(1.6)' },
+        '-=0.3'
+      );
+
+      // 3. Hero display headline lines
+      tl.fromTo(
+        '.hero-title-line',
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.65, ease: 'power3.out' },
+        '-=0.25'
+      );
+
+      // 4. Lead narrative
+      tl.fromTo(
+        '.hero-anim-narrative',
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+        '-=0.3'
+      );
+
+      // 5. Live Telemetry Bar with depth
+      tl.fromTo(
+        '.hero-anim-telemetry',
+        { opacity: 0, scale: 0.94, y: 22 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' },
+        '-=0.3'
+      );
+
+      // 6. Action buttons
+      tl.fromTo(
+        '.hero-anim-actions',
+        { opacity: 0, y: 14, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power2.out' },
+        '-=0.25'
+      );
+
+      // 7. Scroll indicator
+      tl.fromTo(
+        '.hero-anim-scroll',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.6 },
+        '-=0.2'
+      );
+
+      // 8. Apparatus zoom stage and main monitoring panels
+      const targets = scopeRef.current?.querySelectorAll('.dg-entrance');
+      if (targets && targets.length > 0) {
         tl.fromTo(
           '.dg-entrance',
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 16 },
           {
             opacity: 1,
             y: 0,
             stagger: MOTION_DURATIONS.entranceStagger,
-            clearProps: 'transform',
-          }
+            duration: MOTION_DURATIONS.entrance,
+            clearProps: 'opacity,transform',
+          },
+          '-=0.3'
         );
-      }, scopeRef);
+      }
     },
     { scope: scopeRef, dependencies: [enabled] }
   );

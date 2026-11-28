@@ -1,5 +1,6 @@
 import { ArrowDown, BookOpen, RefreshCw } from 'lucide-react';
 import type { SystemState } from '../../types/simulation';
+import { GradientASCII } from '../backgrounds/GradientASCII';
 
 export interface StudioHeroProps {
   systemState: SystemState;
@@ -28,12 +29,30 @@ export function StudioHero({
       aria-label="DC GUARD Introduction and Mission Overview"
       className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/[0.06] overflow-hidden"
     >
+      {/* Interactive Gradient ASCII Background Layer (React Bits) */}
+      <div className="absolute inset-0 opacity-20 pointer-events-auto z-0 select-none">
+        <GradientASCII
+          colors={['#00f0ff', '#1e3fd8', '#07080b', '#38bdf8']}
+          shape="horizon"
+          characters=" =+xX0S8#@<>/^"
+          cellSize={18}
+          density={0.7}
+          glyphOpacity={0.65}
+          glow={0.2}
+          speed={0.35}
+          gradientOpacity={0.4}
+          mouseInteraction={true}
+          scrambleRadius={0.15}
+          clickEffect="burst"
+        />
+      </div>
+
       {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/[0.04] blur-[140px] pointer-events-none rounded-full" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/[0.04] blur-[140px] pointer-events-none rounded-full z-0" />
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 text-center relative z-10">
         {/* Micro-status pill (Bonanza Studios inspired) */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1 text-xs font-mono text-slate-300 backdrop-blur-md mb-8">
+        <div className="hero-anim-pill inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1 text-xs font-mono text-slate-300 backdrop-blur-md mb-8">
           <span
             className={`h-2 w-2 rounded-full ${
               isNormal
@@ -53,23 +72,22 @@ export function StudioHero({
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.08]">
-          SOLID-STATE & MECHANICAL
-          <br />
-          <span className="bg-gradient-to-r from-cyan-300 via-white to-slate-300 bg-clip-text text-transparent">
+        <h1 className="hero-anim-title text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.08]">
+          <span className="hero-title-line block">SOLID-STATE & MECHANICAL</span>
+          <span className="hero-title-line block bg-gradient-to-r from-cyan-300 via-white to-slate-300 bg-clip-text text-transparent">
             DC ELECTRICAL PROTECTION.
           </span>
         </h1>
 
         {/* Lead narrative */}
-        <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-400 leading-relaxed font-normal mb-10">
+        <p className="hero-anim-narrative mx-auto max-w-2xl text-base sm:text-lg text-slate-400 leading-relaxed font-normal mb-10">
           Live college engineering demonstration of continuous DC current monitoring,
           instantaneous electromagnetic short-circuit interruption, and inverse-time
           thermal overload detection.
         </p>
 
         {/* Live Telemetry Bar */}
-        <div className="mx-auto max-w-3xl rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 backdrop-blur-xl mb-10 shadow-2xl shadow-black/60">
+        <div className="hero-anim-telemetry mx-auto max-w-3xl rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 backdrop-blur-xl mb-10 shadow-2xl shadow-black/60">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
             <div className="px-3 py-1 text-left sm:text-center">
               <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500 block mb-1">
@@ -122,7 +140,7 @@ export function StudioHero({
         </div>
 
         {/* Action CTAs */}
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="hero-anim-actions flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
             onClick={onScrollToApparatus}
@@ -153,7 +171,7 @@ export function StudioHero({
         </div>
 
         {/* Scroll hint */}
-        <div className="mt-16 flex flex-col items-center gap-2 text-slate-500">
+        <div className="hero-anim-scroll mt-16 flex flex-col items-center gap-2 text-slate-500">
           <span className="font-mono text-[10px] uppercase tracking-widest">
             SCROLL TO ZOOM INTO APPARATUS
           </span>
