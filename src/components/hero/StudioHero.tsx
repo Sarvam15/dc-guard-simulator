@@ -1,6 +1,5 @@
 import { ArrowDown, BookOpen, RefreshCw } from 'lucide-react';
 import type { SystemState } from '../../types/simulation';
-import { GradientASCII } from '../backgrounds/GradientASCII';
 
 export interface StudioHeroProps {
   systemState: SystemState;
@@ -29,24 +28,6 @@ export function StudioHero({
       aria-label="DC GUARD Introduction and Mission Overview"
       className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/[0.06] overflow-hidden"
     >
-      {/* Interactive Gradient ASCII Background Layer (React Bits) */}
-      <div className="absolute inset-0 opacity-20 pointer-events-auto z-0 select-none">
-        <GradientASCII
-          colors={['#00f0ff', '#1e3fd8', '#07080b', '#38bdf8']}
-          shape="horizon"
-          characters=" =+xX0S8#@<>/^"
-          cellSize={18}
-          density={0.7}
-          glyphOpacity={0.65}
-          glow={0.2}
-          speed={0.35}
-          gradientOpacity={0.4}
-          mouseInteraction={true}
-          scrambleRadius={0.15}
-          clickEffect="burst"
-        />
-      </div>
-
       {/* Background ambient lighting */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/[0.04] blur-[140px] pointer-events-none rounded-full z-0" />
 
