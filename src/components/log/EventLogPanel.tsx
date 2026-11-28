@@ -18,27 +18,27 @@ function getSeverityStyle(severity: EventSeverity): SeverityStyle {
   switch (severity) {
     case 'critical':
       return {
-        badge: 'border-red-500/40 bg-red-500/10 text-red-300',
+        badge: 'border-red-500/30 bg-red-500/10 text-red-300',
         rowBorder: 'border-l-red-500',
         label: 'CRITICAL',
       };
     case 'warning':
       return {
-        badge: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+        badge: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
         rowBorder: 'border-l-amber-500',
         label: 'WARNING',
       };
     case 'action':
       return {
-        badge: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+        badge: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
         rowBorder: 'border-l-cyan-400',
         label: 'ACTION',
       };
     case 'info':
     default:
       return {
-        badge: 'border-slate-700 bg-slate-800/70 text-slate-300',
-        rowBorder: 'border-l-emerald-500/70',
+        badge: 'border-white/10 bg-white/[0.04] text-slate-300',
+        rowBorder: 'border-l-emerald-500/60',
         label: 'INFO',
       };
   }
@@ -75,15 +75,22 @@ export function EventLogPanel({ events, onClearLog }: EventLogPanelProps) {
     <section
       data-animate="panel"
       aria-label="System Event Log"
-      className="dc-panel dg-entrance flex flex-col rounded-xl p-5"
+      className="studio-card dg-entrance flex flex-col p-5 sm:p-6"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <ScrollText className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-200">
-            EVENT LOG
-          </h2>
-          <span className="rounded border border-slate-800 bg-[#151d2e] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 tabular-nums">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cyan-400">
+            <ScrollText className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+              EVENT AUDIT LOG
+            </h2>
+            <p className="font-mono text-[10px] text-slate-400">
+              SEQUENTIAL SYSTEM EVENT LEDGER
+            </p>
+          </div>
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-400 tabular-nums">
             {events.length}
           </span>
         </div>
@@ -92,57 +99,49 @@ export function EventLogPanel({ events, onClearLog }: EventLogPanelProps) {
           type="button"
           onClick={onClearLog}
           disabled={events.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#151d2e] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] font-medium text-slate-300 transition-all hover:border-white/20 hover:text-white studio-pressable disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Trash2 className="h-3 w-3" aria-hidden="true" />
           <span>Clear Log</span>
         </button>
       </div>
 
-      {events.length === 0 ? (
-        <div className="mt-4 flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-slate-800 bg-[#090d16] p-4 text-center">
-          <p className="font-mono text-xs text-slate-500">
-            No events recorded. Select a scenario or adjust threshold to log state transitions.
-          </p>
-        </div>
-      ) : (
-        <ul
-          ref={listRef}
-          className="dc-scrollbar mt-3 max-h-[280px] space-y-2 overflow-y-auto pr-1"
-        >
-          {events.map((event) => {
-            const style = getSeverityStyle(event.severity);
-            const isLatest = event.id === latestEventId;
-
-            return (
-              <li
-                key={event.id}
-                data-log-item={isLatest ? 'latest' : undefined}
-                className={`rounded-md border border-slate-800 border-l-2 bg-[#090d16] px-3 py-2 ${style.rowBorder}`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                      {event.timestamp}
+      <div className="mt-4 flex-1 overflow-hidden">
+        {events.length === 0 ? (
+          <div className="flex h-48 items-center justify-center font-mono text-xs text-slate-500">
+            NO AUDIT ENTRIES RECORDED
+          </div>
+        ) : (
+          <ul
+            ref={listRef}
+            className="dc-scrollbar max-h-72 space-y-2 overflow-y-auto pr-1"
+          >
+            {events.map((evt) => {
+              const sev = getSeverityStyle(evt.severity);
+              return (
+                <li
+                  key={evt.id}
+                  className={`flex flex-col gap-1 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 border-l-2 ${sev.rowBorder} transition-colors hover:bg-white/[0.04]`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] text-slate-500 tabular-nums">
+                      {evt.timestamp}
                     </span>
                     <span
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider ${style.badge}`}
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider ${sev.badge}`}
                     >
-                      {style.label}
+                      {sev.label}
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-slate-500">
-                    {event.state}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                  {event.message}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  <p className="font-mono text-xs text-slate-200 leading-relaxed">
+                    {evt.message}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

@@ -45,7 +45,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     case 'NORMAL':
       return {
         label: 'NORMAL',
-        badgeClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+        badgeClass: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
         readoutClass: 'text-emerald-400',
         barClass: 'bg-emerald-500',
         needleColor: '#10b981',
@@ -53,7 +53,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     case 'WARNING':
       return {
         label: 'WARNING',
-        badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+        badgeClass: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
         readoutClass: 'text-amber-400',
         barClass: 'bg-amber-500',
         needleColor: '#f59e0b',
@@ -61,7 +61,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     case 'OVERLOAD':
       return {
         label: 'OVERLOAD',
-        badgeClass: 'border-red-500/40 bg-red-500/10 text-red-300',
+        badgeClass: 'border-red-500/30 bg-red-500/10 text-red-300',
         readoutClass: 'text-red-400',
         barClass: 'bg-red-500',
         needleColor: '#ef4444',
@@ -69,7 +69,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     case 'SHORT_CIRCUIT':
       return {
         label: 'CRITICAL FAULT',
-        badgeClass: 'border-red-500/60 bg-red-500/15 text-red-200',
+        badgeClass: 'border-red-500/50 bg-red-500/15 text-red-200',
         readoutClass: 'text-red-400',
         barClass: 'bg-red-500',
         needleColor: '#ef4444',
@@ -77,7 +77,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     case 'PROTECTED':
       return {
         label: 'PROTECTED',
-        badgeClass: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+        badgeClass: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
         readoutClass: 'text-cyan-300',
         barClass: 'bg-cyan-400',
         needleColor: '#22d3ee',
@@ -86,7 +86,7 @@ function getStateVisuals(state: SystemState): StateVisuals {
     default:
       return {
         label: 'IDLE',
-        badgeClass: 'border-slate-700 bg-slate-800/70 text-slate-300',
+        badgeClass: 'border-white/10 bg-white/[0.04] text-slate-300',
         readoutClass: 'text-slate-300',
         barClass: 'bg-slate-500',
         needleColor: '#94a3b8',
@@ -175,33 +175,33 @@ export function MainMonitoringPanel({
       ref={panelRef}
       data-animate="panel"
       aria-label="Primary Current Monitoring Panel"
-      className="dc-panel dg-entrance rounded-xl p-5 sm:p-6"
+      className="studio-card dg-entrance p-5 sm:p-6"
     >
       {/* Header row */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-slate-400">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
               <Activity className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
-              PRIMARY TELEMETRY
+              PRIMARY TELEMETRY AMMETER
             </span>
-            <span className="rounded border border-slate-700 bg-[#151d2e] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-cyan-300">
-              SIMULATED READING
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-cyan-300">
+              REAL-TIME
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Active Scenario:{' '}
-            <span className="font-mono font-medium text-slate-200">{scenario}</span>
+          <p className="mt-1 font-mono text-xs text-slate-400">
+            SCENARIO:{' '}
+            <span className="font-semibold text-slate-200">{scenario}</span>
           </p>
         </div>
 
         <div className="flex flex-col items-end gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
-            SYSTEM STATUS
+          <span className="font-mono text-[9px] uppercase tracking-widest text-slate-500 font-semibold">
+            SYSTEM STATE
           </span>
           <div
             ref={badgeRef}
-            className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-xs font-bold tracking-wider ${visuals.badgeClass}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-bold tracking-wider ${visuals.badgeClass}`}
           >
             {state === 'PROTECTED' ? (
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -219,55 +219,55 @@ export function MainMonitoringPanel({
       {state === 'PROTECTED' && (
         <div
           role="alert"
-          className="mt-4 flex flex-col gap-3 rounded-lg border border-cyan-500/40 bg-cyan-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-4 flex flex-col gap-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4 sm:flex-row sm:items-center sm:justify-between animate-in fade-in"
         >
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-cyan-300" aria-hidden="true" />
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-200">
-                PROTECTION TRIP LATCHED — RELAY DISCONNECTED
+                PROTECTION TRIP LATCHED — RELAY CONTACTS OPEN
               </p>
-              <p className="mt-0.5 text-xs text-slate-300">
-                Fault origin:{' '}
-                <span className="font-mono font-semibold text-cyan-200">
+              <p className="mt-0.5 text-xs text-slate-300 font-sans">
+                Triggered by{' '}
+                <span className="font-mono font-bold text-white">
                   {faultOrigin === 'SHORT_CIRCUIT'
-                    ? 'SHORT-CIRCUIT FAULT'
-                    : 'SUSTAINED OVERLOAD'}
+                    ? 'INSTANTANEOUS SHORT-CIRCUIT'
+                    : 'SUSTAINED THERMAL OVERLOAD'}
                 </span>
-                . Circuit isolated at 0.00 A. Reset the protection latch to restore normal monitoring.
+                . Load current completely isolated at 0.00 A. Reset to restore closed circuit.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-cyan-400 bg-cyan-500/20 px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-cyan-100 transition-colors hover:bg-cyan-500/30"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 py-2 font-mono text-xs font-bold tracking-wider text-slate-950 transition-all hover:bg-cyan-300 studio-pressable shadow-md shadow-cyan-400/20"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            RESET SYSTEM
+            RESET CIRCUIT
           </button>
         </div>
       )}
 
       {/* Main telemetry & 240-deg industrial gauge */}
-      <div className="mt-5 grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-12">
         {/* Left: Digital Hero Readout + Linear Bar */}
         <div className="flex flex-col justify-between gap-5 md:col-span-7">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-400">
-              CURRENT READING
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">
+              MEASURED CONDUCTOR CURRENT
             </span>
-            <div className="mt-1 flex items-baseline gap-2.5">
+            <div className="flex items-baseline gap-2.5">
               <span
                 ref={currentReadoutRef}
-                className={`font-mono font-bold tracking-tight tabular-nums ${visuals.readoutClass} ${
+                className={`font-mono font-bold tracking-tighter tabular-nums ${visuals.readoutClass} ${
                   presentationMode
                     ? 'text-6xl sm:text-7xl'
                     : 'text-5xl sm:text-6xl'
                 }`}
               />
               <span
-                className={`font-mono font-semibold text-slate-400 ${
+                className={`font-mono font-bold text-slate-400 ${
                   presentationMode ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
                 }`}
               >
@@ -275,7 +275,7 @@ export function MainMonitoringPanel({
               </span>
             </div>
             <p className="mt-1.5 font-mono text-xs text-slate-400 tabular-nums">
-              {thresholdUtilization}% of {thresholdAmps.toFixed(1)} A threshold
+              <span className="text-white font-semibold">{thresholdUtilization}%</span> of {thresholdAmps.toFixed(1)} A configured limit
             </p>
           </div>
 
@@ -283,20 +283,20 @@ export function MainMonitoringPanel({
           <div className="space-y-2">
             <div className="flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
               <span>0.0 A</span>
-              <span className="text-cyan-300">
-                THRESHOLD: {thresholdAmps.toFixed(1)} A
+              <span className="text-cyan-300 font-semibold">
+                LIMIT: {thresholdAmps.toFixed(1)} A
               </span>
               <span>{SIMULATION_CONFIG.gaugeMaxAmps.toFixed(1)} A</span>
             </div>
-            <div className="relative h-3.5 w-full overflow-hidden rounded border border-slate-800 bg-[#090d16]">
+            <div className="relative h-3 w-full overflow-hidden rounded-full border border-white/10 bg-[#07080b]">
               <div
                 ref={barRef}
-                className={`h-full w-full origin-left ${visuals.barClass}`}
+                className={`h-full w-full origin-left rounded-full ${visuals.barClass}`}
                 style={{ transform: 'scaleX(0)' }}
               />
               <div
                 aria-hidden="true"
-                className="absolute top-0 bottom-0 w-0.5 bg-cyan-300"
+                className="absolute top-0 bottom-0 w-1 bg-cyan-300 shadow-[0_0_8px_#22d3ee]"
                 style={{ left: `${(clampedMarkerRatio * 100).toFixed(2)}%` }}
               />
             </div>
@@ -304,27 +304,27 @@ export function MainMonitoringPanel({
 
           {/* Key metrics row */}
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="dc-subpanel rounded-lg p-3">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                THRESHOLD
+            <div className="studio-card-elevated p-3">
+              <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                TRIP LIMIT
               </div>
               <div className="mt-1 font-mono text-base font-bold text-cyan-300 tabular-nums">
                 {thresholdAmps.toFixed(1)} A
               </div>
             </div>
-            <div className="dc-subpanel rounded-lg p-3">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                PEAK LOAD
+            <div className="studio-card-elevated p-3">
+              <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                PEAK HOLD
               </div>
-              <div className="mt-1 font-mono text-base font-bold text-slate-100 tabular-nums">
+              <div className="mt-1 font-mono text-base font-bold text-white tabular-nums">
                 {peakCurrentAmps.toFixed(2)} A
               </div>
             </div>
-            <div className="dc-subpanel rounded-lg p-3">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                BUS VOLTAGE
+            <div className="studio-card-elevated p-3">
+              <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                BUS DC RAIL
               </div>
-              <div className="mt-1 font-mono text-base font-bold text-slate-200 tabular-nums">
+              <div className="mt-1 font-mono text-base font-bold text-slate-300 tabular-nums">
                 {SIMULATION_CONFIG.nominalSupplyVoltageV.toFixed(1)} V
               </div>
             </div>
@@ -332,17 +332,17 @@ export function MainMonitoringPanel({
 
           {/* Overload sustained trip timer progress */}
           {state === 'OVERLOAD' && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3">
-              <div className="flex items-center justify-between font-mono text-[11px] text-red-200">
-                <span>SUSTAINED OVERLOAD TRIP TIMER</span>
+            <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 animate-in fade-in">
+              <div className="flex items-center justify-between font-mono text-[11px] text-red-200 font-semibold">
+                <span>INVERSE THERMAL TRIP TIMER</span>
                 <span className="tabular-nums">
                   {(overloadElapsedMs / 1000).toFixed(2)}s /{' '}
                   {(overloadTripDurationMs / 1000).toFixed(2)}s
                 </span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-900">
+              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-black/60">
                 <div
-                  className="h-full bg-red-500 transition-[width] duration-150"
+                  className="h-full bg-red-500 rounded-full transition-[width] duration-150"
                   style={{ width: `${overloadProgress}%` }}
                 />
               </div>
@@ -352,20 +352,20 @@ export function MainMonitoringPanel({
 
         {/* Right: 240-degree Industrial SVG Arc Gauge */}
         <div className="flex flex-col items-center justify-center md:col-span-5">
-          <div className="dc-subpanel flex w-full max-w-[300px] flex-col items-center rounded-xl p-4">
+          <div className="studio-card-elevated flex w-full max-w-[300px] flex-col items-center p-4">
             <svg
               viewBox="0 0 280 220"
               className="h-auto w-full"
               role="img"
               aria-label={`Current gauge reading ${currentAmps.toFixed(2)} amperes with threshold at ${thresholdAmps.toFixed(1)} amperes`}
             >
-              {/* Outer instrument ring */}
+              {/* Outer instrument dial body */}
               <circle
                 cx={GAUGE_CX}
                 cy={GAUGE_CY}
                 r={102}
-                fill="#090d16"
-                stroke="#1e293b"
+                fill="#07080b"
+                stroke="rgba(255, 255, 255, 0.08)"
                 strokeWidth={1.5}
               />
 
@@ -373,9 +373,9 @@ export function MainMonitoringPanel({
               <path
                 d={trackArcPath}
                 fill="none"
-                stroke="#1e293b"
-                strokeWidth={12}
-                strokeLinecap="butt"
+                stroke="rgba(255, 255, 255, 0.08)"
+                strokeWidth={10}
+                strokeLinecap="round"
               />
 
               {/* Safe zone arc segment (0 to threshold) */}
@@ -383,8 +383,8 @@ export function MainMonitoringPanel({
                 d={trackArcPath}
                 fill="none"
                 stroke="#10b981"
-                strokeOpacity={0.35}
-                strokeWidth={12}
+                strokeOpacity={0.4}
+                strokeWidth={10}
                 strokeDasharray={`${safeZoneLen.toFixed(2)} ${GAUGE_ARC_LEN.toFixed(2)}`}
                 strokeLinecap="butt"
               />
@@ -394,8 +394,8 @@ export function MainMonitoringPanel({
                 d={trackArcPath}
                 fill="none"
                 stroke="#ef4444"
-                strokeOpacity={0.35}
-                strokeWidth={12}
+                strokeOpacity={0.4}
+                strokeWidth={10}
                 strokeDasharray={`${faultZoneLen.toFixed(2)} ${GAUGE_ARC_LEN.toFixed(2)}`}
                 strokeDashoffset={(-safeZoneLen).toFixed(2)}
                 strokeLinecap="butt"
@@ -409,8 +409,8 @@ export function MainMonitoringPanel({
                     y1={tick.inner.y}
                     x2={tick.outer.x}
                     y2={tick.outer.y}
-                    stroke={tick.isMajor ? '#94a3b8' : '#475569'}
-                    strokeWidth={tick.isMajor ? 2 : 1}
+                    stroke={tick.isMajor ? '#cbd5e1' : '#475569'}
+                    strokeWidth={tick.isMajor ? 1.5 : 1}
                   />
                   {tick.isMajor && (
                     <text
@@ -419,7 +419,7 @@ export function MainMonitoringPanel({
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="#94a3b8"
-                      fontSize="10"
+                      fontSize="9"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {tick.val.toFixed(0)}
@@ -468,14 +468,14 @@ export function MainMonitoringPanel({
                   x2={GAUGE_CX}
                   y2={GAUGE_CY - 74}
                   stroke={visuals.needleColor}
-                  strokeWidth={3}
+                  strokeWidth={2.5}
                   strokeLinecap="round"
                 />
                 <circle
                   cx={GAUGE_CX}
                   cy={GAUGE_CY}
                   r={7}
-                  fill="#151d2e"
+                  fill="#0d0f14"
                   stroke={visuals.needleColor}
                   strokeWidth={2.5}
                 />
@@ -488,21 +488,22 @@ export function MainMonitoringPanel({
                 y={184}
                 textAnchor="middle"
                 fill="#64748b"
-                fontSize="9"
+                fontSize="8.5"
                 fontFamily="JetBrains Mono, monospace"
                 letterSpacing="1.5"
               >
-                DC LOAD (AMPS)
+                AMMETER (0 - 10A)
               </text>
               <text
                 x={GAUGE_CX}
                 y={200}
                 textAnchor="middle"
                 fill="#22d3ee"
-                fontSize="10"
+                fontSize="9.5"
+                fontWeight="bold"
                 fontFamily="JetBrains Mono, monospace"
               >
-                TRIP @ {thresholdAmps.toFixed(1)} A
+                LIMIT: {thresholdAmps.toFixed(1)} A
               </text>
             </svg>
           </div>
@@ -510,9 +511,9 @@ export function MainMonitoringPanel({
       </div>
 
       {/* Technical distinction note */}
-      <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-slate-800 bg-[#090d16] p-3">
+      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-slate-400 font-sans">
           {SIMULATION_CONFIG.technicalDistinctionNote}
         </p>
       </div>

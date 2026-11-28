@@ -9,6 +9,10 @@ import { EventLogPanel } from './components/log/EventLogPanel';
 import { MainMonitoringPanel } from './components/monitoring/MainMonitoringPanel';
 import { PresentationOverlay } from './components/presentation/PresentationOverlay';
 import { ComponentStatusPanel } from './components/status/ComponentStatusPanel';
+import { StudioHero } from './components/hero/StudioHero';
+import { ApparatusZoomStage } from './components/stage/ApparatusZoomStage';
+import { EngineeringDeepDive } from './components/education/EngineeringDeepDive';
+import { OpeningBootSequence } from './components/intro/OpeningBootSequence';
 import { SIMULATION_CONFIG } from './config/simulationConfig';
 import { useSimulation } from './hooks/useSimulation';
 
@@ -16,6 +20,7 @@ export default function App() {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [presentationMode, setPresentationMode] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
+  const [bootSequenceActive, setBootSequenceActive] = useState(true);
 
   const {
     snapshot,
@@ -26,7 +31,7 @@ export default function App() {
     start,
   } = useSimulation({ autoStart: true });
 
-  useDashboardEntrance(scopeRef, !introOpen);
+  useDashboardEntrance(scopeRef, !introOpen && !bootSequenceActive);
 
   const handleTogglePresentationMode = useCallback(() => {
     setPresentationMode((prev) => {
@@ -40,6 +45,17 @@ export default function App() {
     setIntroOpen(true);
   }, []);
 
+  const handleReplayBoot = useCallback(() => {
+    setBootSequenceActive(true);
+  }, []);
+
+  const handleCompleteBoot = useCallback(() => {
+    setBootSequenceActive(false);
+    if (snapshot.state === 'IDLE') {
+      start();
+    }
+  }, [snapshot.state, start]);
+
   const handleStartDemonstration = useCallback(() => {
     setIntroOpen(false);
     if (snapshot.state === 'IDLE') {
@@ -47,27 +63,42 @@ export default function App() {
     }
   }, [snapshot.state, start]);
 
+  const handleScrollToApparatus = useCallback(() => {
+    const el = document.getElementById('apparatus-stage');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   return (
     <div
       ref={scopeRef}
-      className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col"
+      className="min-h-screen bg-[#07080b] text-slate-100 flex flex-col font-sans"
     >
+      {/* Cinematic Opening Boot Sequence */}
+      {bootSequenceActive && (
+        <OpeningBootSequence onComplete={handleCompleteBoot} />
+      )}
+
+      {/* Studio Header */}
       <TopNav
         systemState={snapshot.state}
         presentationMode={presentationMode}
         onTogglePresentationMode={handleTogglePresentationMode}
         onOpenIntro={handleOpenIntro}
         onReset={reset}
+        onReplayBoot={handleReplayBoot}
       />
 
+      {/* Main Body */}
       <main
         className={`mx-auto w-full flex-1 px-4 sm:px-6 ${
-          presentationMode ? 'max-w-[1600px] py-6' : 'max-w-[1440px] py-5'
+          presentationMode ? 'max-w-[1600px] py-6' : 'max-w-[1440px] py-4'
         }`}
       >
         {presentationMode ? (
           /* Presentation Mode Layout: uncluttered, large readings, prominent scenarios, chart + protection pipeline */
-          <div className="space-y-5">
+          <div className="space-y-6">
             <ScenarioControls
               scenario={snapshot.scenario}
               systemState={snapshot.state}
@@ -76,7 +107,7 @@ export default function App() {
               presentationMode
             />
 
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
               <div className="xl:col-span-5">
                 <MainMonitoringPanel
                   currentAmps={snapshot.currentAmps}
@@ -92,7 +123,7 @@ export default function App() {
                 />
               </div>
 
-              <div className="flex flex-col gap-5 xl:col-span-7">
+              <div className="flex flex-col gap-6 xl:col-span-7">
                 <LiveCurrentChart
                   history={snapshot.history}
                   faultMarkers={snapshot.faultMarkers}
@@ -123,77 +154,107 @@ export default function App() {
               buzzer={snapshot.buzzer}
               led={snapshot.led}
             />
+
+            <EngineeringDeepDive />
           </div>
         ) : (
-          /* Standard Engineering Dashboard Layout */
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="flex flex-col gap-5 lg:col-span-7">
-                <MainMonitoringPanel
-                  currentAmps={snapshot.currentAmps}
-                  peakCurrentAmps={snapshot.peakCurrentAmps}
-                  thresholdAmps={snapshot.thresholdAmps}
-                  state={snapshot.state}
-                  scenario={snapshot.scenario}
-                  faultOrigin={snapshot.faultOrigin}
-                  overloadElapsedMs={snapshot.overloadElapsedMs}
-                  overloadTripDurationMs={snapshot.overloadTripDurationMs}
-                  onReset={reset}
-                />
+          /* Standard Editorial Studio Layout with Scroll-Driven Zoom */
+          <div className="space-y-8">
+            {/* 1. Hero Overview */}
+            <StudioHero
+              systemState={snapshot.state}
+              currentAmps={snapshot.currentAmps}
+              thresholdAmps={snapshot.thresholdAmps}
+              relayConnected={snapshot.relay === 'CONNECTED'}
+              onScrollToApparatus={handleScrollToApparatus}
+              onOpenGuide={handleOpenIntro}
+              onReplayBoot={handleReplayBoot}
+            />
 
-                <LiveCurrentChart
-                  history={snapshot.history}
-                  faultMarkers={snapshot.faultMarkers}
-                  thresholdAmps={snapshot.thresholdAmps}
-                  state={snapshot.state}
-                  currentAmps={snapshot.currentAmps}
-                  className="dg-entrance"
-                />
+            {/* 2. Scroll-Driven Zoom Stage (The Interactive Apparatus) */}
+            <ApparatusZoomStage id="apparatus-stage">
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  {/* Left Column: Live Telemetry Ammeter + Live Chart + Timeline */}
+                  <div className="flex flex-col gap-6 lg:col-span-7">
+                    <MainMonitoringPanel
+                      currentAmps={snapshot.currentAmps}
+                      peakCurrentAmps={snapshot.peakCurrentAmps}
+                      thresholdAmps={snapshot.thresholdAmps}
+                      state={snapshot.state}
+                      scenario={snapshot.scenario}
+                      faultOrigin={snapshot.faultOrigin}
+                      overloadElapsedMs={snapshot.overloadElapsedMs}
+                      overloadTripDurationMs={snapshot.overloadTripDurationMs}
+                      onReset={reset}
+                    />
 
-                <FaultTimelineStrip
-                  currentAmps={snapshot.currentAmps}
-                  peakCurrentAmps={snapshot.peakCurrentAmps}
-                  thresholdAmps={snapshot.thresholdAmps}
-                  overloadElapsedMs={snapshot.overloadElapsedMs}
-                  overloadTripDurationMs={snapshot.overloadTripDurationMs}
-                  faultMarkers={snapshot.faultMarkers}
-                  state={snapshot.state}
-                  className="dg-entrance"
-                />
+                    <LiveCurrentChart
+                      history={snapshot.history}
+                      faultMarkers={snapshot.faultMarkers}
+                      thresholdAmps={snapshot.thresholdAmps}
+                      state={snapshot.state}
+                      currentAmps={snapshot.currentAmps}
+                      className="dg-entrance"
+                    />
+
+                    <FaultTimelineStrip
+                      currentAmps={snapshot.currentAmps}
+                      peakCurrentAmps={snapshot.peakCurrentAmps}
+                      thresholdAmps={snapshot.thresholdAmps}
+                      overloadElapsedMs={snapshot.overloadElapsedMs}
+                      overloadTripDurationMs={snapshot.overloadTripDurationMs}
+                      faultMarkers={snapshot.faultMarkers}
+                      state={snapshot.state}
+                      className="dg-entrance"
+                    />
+                  </div>
+
+                  {/* Right Column: Controls, Threshold, Actuators, Audit Log */}
+                  <div className="flex flex-col gap-6 lg:col-span-5">
+                    <ScenarioControls
+                      scenario={snapshot.scenario}
+                      systemState={snapshot.state}
+                      onSelectScenario={selectScenario}
+                      onReset={reset}
+                    />
+
+                    <ThresholdConfig
+                      thresholdAmps={snapshot.thresholdAmps}
+                      onChangeThreshold={setThreshold}
+                    />
+
+                    <ComponentStatusPanel
+                      sensorStatus={snapshot.sensorStatus}
+                      microcontrollerStatus={snapshot.microcontrollerStatus}
+                      relay={snapshot.relay}
+                      buzzer={snapshot.buzzer}
+                      led={snapshot.led}
+                    />
+
+                    <EventLogPanel events={snapshot.events} onClearLog={clearLog} />
+                  </div>
+                </div>
               </div>
+            </ApparatusZoomStage>
 
-              <div className="flex flex-col gap-5 lg:col-span-5">
-                <ScenarioControls
-                  scenario={snapshot.scenario}
-                  systemState={snapshot.state}
-                  onSelectScenario={selectScenario}
-                  onReset={reset}
-                />
+            {/* 3. Engineering Theory & Comparative Matrix */}
+            <EngineeringDeepDive />
 
-                <ThresholdConfig
-                  thresholdAmps={snapshot.thresholdAmps}
-                  onChangeThreshold={setThreshold}
-                />
-
-                <ComponentStatusPanel
-                  sensorStatus={snapshot.sensorStatus}
-                  microcontrollerStatus={snapshot.microcontrollerStatus}
-                  relay={snapshot.relay}
-                  buzzer={snapshot.buzzer}
-                  led={snapshot.led}
-                />
-
-                <EventLogPanel events={snapshot.events} onClearLog={clearLog} />
-              </div>
-            </div>
-
-            <footer className="dg-entrance rounded-lg border border-slate-800/80 bg-[#0f1522] px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">
-              {SIMULATION_CONFIG.simulationDisclaimer}
+            {/* 4. Minimal Studio Footer */}
+            <footer className="mt-16 border-t border-white/[0.06] pt-8 pb-12 text-center">
+              <p className="font-mono text-xs text-slate-500 mb-2">
+                {SIMULATION_CONFIG.simulationDisclaimer}
+              </p>
+              <p className="font-mono text-[11px] text-slate-600">
+                DC GUARD SIMULATOR // COLLEGE ENGINEERING PRESENTATION DEMO
+              </p>
             </footer>
           </div>
         )}
       </main>
 
+      {/* Presentation Guide Modal */}
       <PresentationOverlay
         isOpen={introOpen}
         onStart={handleStartDemonstration}

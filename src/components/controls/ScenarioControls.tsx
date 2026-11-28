@@ -20,6 +20,7 @@ export interface ScenarioControlsProps {
 interface ScenarioButtonConfig {
   id: SimulationScenario;
   label: string;
+  badge: string;
   description: string;
   activeBorder: string;
   activeBg: string;
@@ -31,28 +32,31 @@ const SCENARIO_BUTTONS: ScenarioButtonConfig[] = [
   {
     id: 'NORMAL',
     label: SCENARIO_META.NORMAL.label,
+    badge: 'STEADY STATE',
     description: SCENARIO_META.NORMAL.description,
-    activeBorder: 'border-emerald-500/60',
-    activeBg: 'bg-emerald-500/10',
-    activeDot: 'bg-emerald-400',
+    activeBorder: 'border-emerald-500/50',
+    activeBg: 'bg-emerald-500/[0.08]',
+    activeDot: 'bg-emerald-400 studio-led-active',
     iconColor: 'text-emerald-400',
   },
   {
     id: 'OVERLOAD',
     label: SCENARIO_META.OVERLOAD.label,
+    badge: 'THERMAL RAMP',
     description: SCENARIO_META.OVERLOAD.description,
-    activeBorder: 'border-amber-500/60',
-    activeBg: 'bg-amber-500/10',
-    activeDot: 'bg-amber-400',
+    activeBorder: 'border-amber-500/50',
+    activeBg: 'bg-amber-500/[0.08]',
+    activeDot: 'bg-amber-400 studio-led-active',
     iconColor: 'text-amber-400',
   },
   {
     id: 'SHORT_CIRCUIT',
     label: SCENARIO_META.SHORT_CIRCUIT.label,
+    badge: 'INSTANT TRIP',
     description: SCENARIO_META.SHORT_CIRCUIT.description,
     activeBorder: 'border-red-500/60',
-    activeBg: 'bg-red-500/10',
-    activeDot: 'bg-red-400',
+    activeBg: 'bg-red-500/[0.12]',
+    activeDot: 'bg-red-500 studio-led-active',
     iconColor: 'text-red-400',
   },
 ];
@@ -81,39 +85,46 @@ export function ScenarioControls({
     <section
       data-animate="panel"
       aria-label="Operating Scenario Controls"
-      className="dc-panel dg-entrance rounded-xl p-5"
+      className="studio-card dg-entrance p-5 sm:p-6"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-200">
-            SCENARIO CONTROLS
-          </h2>
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cyan-400">
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+              FAULT SCENARIO CONTROLS
+            </h2>
+            <p className="font-mono text-[10px] text-slate-400">
+              SIMULATED LOAD CONDITIONAL PROFILES
+            </p>
+          </div>
         </div>
-        <span className="font-mono text-[11px] text-slate-400">
+        <span className="font-mono text-[11px] rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-slate-400">
           ACTIVE:{' '}
-          <span className="font-semibold text-cyan-300">
+          <span className="font-bold text-cyan-300">
             {SCENARIO_META[scenario].shortLabel.toUpperCase()}
           </span>
         </span>
       </div>
 
       {isProtected && (
-        <div className="mt-3.5 flex flex-col gap-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 p-3">
-          <div className="flex items-start gap-2">
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4 animate-in fade-in">
+          <div className="flex items-start gap-2.5">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
-            <p className="text-xs leading-relaxed text-cyan-100">
-              System is latched in <span className="font-mono font-semibold">PROTECTED</span>{' '}
-              lockout. Reset the protection relay to re-engage monitoring.
+            <p className="text-xs leading-relaxed text-cyan-100 font-sans">
+              System is locked in <span className="font-mono font-bold text-white">PROTECTED</span> state.
+              The mechanical breaker has isolated the DC load. Reset the system to restore normal operation.
             </p>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-cyan-400 bg-cyan-500/20 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-cyan-100 transition-colors hover:bg-cyan-500/30"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 py-2 font-mono text-xs font-bold tracking-wider text-slate-950 transition-all hover:bg-cyan-300 studio-pressable shadow-md shadow-cyan-400/20"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            QUICK RESET TO NORMAL
+            RESET SYSTEM CONTACTS
           </button>
         </div>
       )}
@@ -121,8 +132,8 @@ export function ScenarioControls({
       <div
         className={
           presentationMode
-            ? 'mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-3'
-            : 'mt-4 flex flex-col gap-2.5'
+            ? 'mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3'
+            : 'mt-4 flex flex-col gap-3'
         }
       >
         {SCENARIO_BUTTONS.map((btn) => {
@@ -133,31 +144,45 @@ export function ScenarioControls({
               type="button"
               onClick={() => onSelectScenario(btn.id)}
               aria-pressed={isActive}
-              className={`group flex w-full flex-col rounded-lg border p-3.5 text-left transition-colors ${
+              className={`group flex w-full flex-col rounded-xl border p-4 text-left transition-all studio-pressable ${
                 isActive
-                  ? `${btn.activeBorder} ${btn.activeBg}`
-                  : 'border-slate-800 bg-[#151d2e] hover:border-slate-700 hover:bg-slate-800/70'
+                  ? `${btn.activeBorder} ${btn.activeBg} shadow-lg shadow-black/40`
+                  : 'border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {renderScenarioIcon(btn.id, `h-4 w-4 shrink-0 ${btn.iconColor}`)}
-                  <span className="font-mono text-xs font-bold tracking-wider text-slate-100">
-                    {btn.label}
-                  </span>
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
+                      isActive
+                        ? 'border-white/20 bg-white/10'
+                        : 'border-white/[0.06] bg-white/[0.02]'
+                    }`}
+                  >
+                    {renderScenarioIcon(btn.id, `h-4 w-4 shrink-0 ${btn.iconColor}`)}
+                  </div>
+                  <div>
+                    <span className="font-mono text-xs font-bold tracking-wide text-white block">
+                      {btn.label}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-widest text-slate-400">
+                      {btn.badge}
+                    </span>
+                  </div>
                 </div>
+
                 {isActive ? (
-                  <span className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[#090d16] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-slate-200">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-white">
                     <span className={`h-1.5 w-1.5 rounded-full ${btn.activeDot}`} />
-                    ACTIVE
+                    ENGAGED
                   </span>
                 ) : (
                   <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 group-hover:text-slate-300">
-                    SELECT
+                    SELECT →
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-slate-400 font-sans">
                 {btn.description}
               </p>
             </button>

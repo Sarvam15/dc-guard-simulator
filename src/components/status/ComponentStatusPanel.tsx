@@ -81,105 +81,112 @@ export function ComponentStatusPanel({
 
   const sensorBadgeClass =
     sensorStatus === 'FAULT_SIGNAL'
-      ? 'border-red-500/40 bg-red-500/10 text-red-300'
+      ? 'border-red-500/30 bg-red-500/10 text-red-300'
       : sensorStatus === 'MONITORING'
-        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-        : 'border-slate-700 bg-slate-800/70 text-slate-300';
+        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+        : 'border-white/10 bg-white/[0.04] text-slate-300';
 
   const mcuBadgeClass =
     microcontrollerStatus === 'TRIP_LOGIC_ACTIVE'
-      ? 'border-red-500/40 bg-red-500/10 text-red-300'
+      ? 'border-red-500/30 bg-red-500/10 text-red-300'
       : microcontrollerStatus === 'LOCKOUT_WAIT'
-        ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
+        ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
         : microcontrollerStatus === 'PROCESSING'
-          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-          : 'border-slate-700 bg-slate-800/70 text-slate-300';
+          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+          : 'border-white/10 bg-white/[0.04] text-slate-300';
 
   const relayConnected = relay === 'CONNECTED';
   const buzzerActive = buzzer === 'ACTIVE';
 
   const ledColorClass =
     led === 'CRITICAL'
-      ? 'bg-red-500 border-red-300'
+      ? 'bg-red-500 border-red-300 shadow-[0_0_12px_rgba(239,68,68,0.6)]'
       : led === 'WARNING'
-        ? 'bg-amber-400 border-amber-200'
-        : 'bg-emerald-400 border-emerald-200';
+        ? 'bg-amber-400 border-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.5)]'
+        : 'bg-emerald-400 border-emerald-200 shadow-[0_0_8px_rgba(16,185,129,0.4)]';
 
   const ledBadgeClass =
     led === 'CRITICAL'
-      ? 'border-red-500/40 bg-red-500/10 text-red-300'
+      ? 'border-red-500/30 bg-red-500/10 text-red-300'
       : led === 'WARNING'
-        ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-        : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+        ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+        : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
 
   return (
     <section
       data-animate="panel"
       aria-label="Protection Hardware Pipeline Status"
-      className="dc-panel dg-entrance rounded-xl p-5"
+      className="studio-card dg-entrance p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-200">
-            PROTECTION PIPELINE STATUS
-          </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cyan-400">
+            <Activity className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+              PROTECTION HARDWARE PIPELINE
+            </h2>
+            <p className="font-mono text-[10px] text-slate-400">
+              HALL SENSOR → MCU COMPARATOR → SOLENOID RELAY → AUDIBLE/OPTICAL
+            </p>
+          </div>
         </div>
-        <span className="font-mono text-[11px] text-slate-400">
-          SENSOR → MCU → RELAY / ALERTS
+        <span className="font-mono text-[10px] tracking-widest text-slate-400 uppercase rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
+          5 ACTUATOR STAGES
         </span>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {/* 1. CURRENT SENSOR */}
-        <div className="dc-subpanel flex flex-col justify-between rounded-lg p-3.5">
+        <div className="studio-card-elevated flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              CURRENT SENSOR
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              01 SENSOR
             </span>
             <Radio className="h-4 w-4 text-cyan-400" aria-hidden="true" />
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-semibold ${sensorBadgeClass}`}
+              className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${sensorBadgeClass}`}
             >
               {formatSensorLabel(sensorStatus)}
             </span>
-            <p className="mt-2 text-[11px] text-slate-400">
-              Simulated sensor signal
+            <p className="mt-2 text-[11px] text-slate-400 font-sans">
+              Hall-effect transducer
             </p>
           </div>
         </div>
 
         {/* 2. MICROCONTROLLER */}
-        <div className="dc-subpanel flex flex-col justify-between rounded-lg p-3.5">
+        <div className="studio-card-elevated flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              MICROCONTROLLER
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              02 MCU LOGIC
             </span>
             <Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-semibold ${mcuBadgeClass}`}
+              className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${mcuBadgeClass}`}
             >
               {formatMcuLabel(microcontrollerStatus)}
             </span>
-            <p className="mt-2 text-[11px] text-slate-400">
+            <p className="mt-2 text-[11px] text-slate-400 font-sans">
               {microcontrollerStatus === 'TRIP_LOGIC_ACTIVE'
-                ? 'Fault logic active'
+                ? 'Fault latching active'
                 : microcontrollerStatus === 'LOCKOUT_WAIT'
-                  ? 'Latch reset pending'
-                  : 'Threshold comparator'}
+                  ? 'Awaiting reset command'
+                  : 'Hardware comparator'}
             </p>
           </div>
         </div>
 
         {/* 3. RELAY */}
-        <div className="dc-subpanel flex flex-col justify-between rounded-lg p-3.5">
+        <div className="studio-card-elevated flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              RELAY
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              03 MECHANICAL RELAY
             </span>
             <Power
               className={`h-4 w-4 ${relayConnected ? 'text-emerald-400' : 'text-cyan-400'}`}
@@ -187,7 +194,7 @@ export function ComponentStatusPanel({
             />
           </div>
 
-          <div className="my-2 flex items-center justify-center rounded border border-slate-800 bg-[#090d16] px-2 py-1">
+          <div className="my-2.5 flex items-center justify-center rounded-lg border border-white/[0.08] bg-[#07080b] p-2">
             <svg
               viewBox="0 0 88 44"
               className="h-10 w-24"
@@ -216,8 +223,8 @@ export function ComponentStatusPanel({
                 cx="66"
                 cy="28"
                 r="3.5"
-                fill="#090d16"
-                stroke={relayConnected ? '#10b981' : '#475569'}
+                fill="#07080b"
+                stroke={relayConnected ? '#10b981' : '#64748b'}
                 strokeWidth="2"
               />
 
@@ -245,7 +252,7 @@ export function ComponentStatusPanel({
                 cx="20"
                 cy="28"
                 r="4"
-                fill="#151d2e"
+                fill="#13161f"
                 stroke="#94a3b8"
                 strokeWidth="2"
               />
@@ -254,10 +261,10 @@ export function ComponentStatusPanel({
 
           <div>
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-semibold ${
+              className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
                 relayConnected
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
               }`}
             >
               {relayConnected ? 'Connected' : 'Disconnected'}
@@ -266,10 +273,10 @@ export function ComponentStatusPanel({
         </div>
 
         {/* 4. BUZZER */}
-        <div className="dc-subpanel flex flex-col justify-between rounded-lg p-3.5">
+        <div className="studio-card-elevated flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              BUZZER
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              04 ACOUSTIC BUZZER
             </span>
             <Bell
               className={`h-4 w-4 ${buzzerActive ? 'text-amber-400' : 'text-slate-500'}`}
@@ -277,19 +284,19 @@ export function ComponentStatusPanel({
             />
           </div>
 
-          <div className="my-2 flex items-center justify-center">
+          <div className="my-2.5 flex items-center justify-center">
             <div className="relative flex h-10 w-10 items-center justify-center">
               <div
                 ref={buzzerRingRef}
                 className={`absolute inset-0 rounded-full border-2 ${
-                  buzzerActive ? 'border-amber-400/70' : 'border-slate-700/40 opacity-0'
+                  buzzerActive ? 'border-amber-400/70' : 'border-white/10 opacity-0'
                 }`}
               />
               <div
                 className={`flex h-7 w-7 items-center justify-center rounded-full border ${
                   buzzerActive
-                    ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                    : 'border-slate-700 bg-[#090d16] text-slate-500'
+                    ? 'border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.5)]'
+                    : 'border-white/10 bg-[#07080b] text-slate-500'
                 }`}
               >
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" />
@@ -299,10 +306,10 @@ export function ComponentStatusPanel({
 
           <div>
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-semibold ${
+              className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
                 buzzerActive
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                  : 'border-slate-700 bg-slate-800/70 text-slate-400'
+                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                  : 'border-white/10 bg-white/[0.04] text-slate-400'
               }`}
             >
               {buzzerActive ? 'Active' : 'Inactive'}
@@ -311,16 +318,16 @@ export function ComponentStatusPanel({
         </div>
 
         {/* 5. LED */}
-        <div className="dc-subpanel flex flex-col justify-between rounded-lg p-3.5">
+        <div className="studio-card-elevated flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              LED
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              05 OPTICAL LED
             </span>
             <Lightbulb className="h-4 w-4 text-slate-400" aria-hidden="true" />
           </div>
 
-          <div className="my-2 flex items-center justify-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-800 bg-[#090d16]">
+          <div className="my-2.5 flex items-center justify-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-[#07080b]">
               <div
                 ref={ledRef}
                 className={`h-5 w-5 rounded-full border ${ledColorClass}`}
@@ -331,7 +338,7 @@ export function ComponentStatusPanel({
 
           <div>
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-semibold ${ledBadgeClass}`}
+              className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${ledBadgeClass}`}
             >
               {formatLedLabel(led)}
             </span>

@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 
 let isGsapRegistered = false;
@@ -11,16 +12,18 @@ export function ensureGsapRegistered(): void {
     return;
   }
 
-  gsap.registerPlugin(useGSAP);
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
   isGsapRegistered = true;
 }
 
 /**
- * Restrained industrial easing curves used across telemetry and actuator motion.
+ * High-craft easing curves (inspired by Apple Design & Bonanza Studios).
  */
 export const MOTION_EASES = {
   settle: 'power2.out',
   crisp: 'power3.out',
+  studioOut: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  studioStandard: 'cubic-bezier(0.2, 0, 0, 1)',
   linear: 'none',
 } as const;
 
@@ -29,8 +32,9 @@ export const MOTION_EASES = {
  */
 export const MOTION_DURATIONS = {
   instant: 0,
-  entrance: 0.34,
-  entranceStagger: 0.05,
+  fast: 0.15,
+  entrance: 0.38,
+  entranceStagger: 0.06,
   numberTween: 0.22,
   gauge: 0.24,
   stateSettle: 0.22,
@@ -41,6 +45,7 @@ export const MOTION_DURATIONS = {
   logEntry: 0.24,
   overlayIn: 0.26,
   overlayOut: 0.2,
+  zoomStage: 0.8,
 } as const;
 
 /**

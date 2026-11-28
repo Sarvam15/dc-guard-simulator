@@ -1,7 +1,6 @@
 import {
   AlertTriangle,
   Clock,
-  Gauge,
   RotateCcw,
   ShieldAlert,
   Zap,
@@ -30,32 +29,32 @@ const MARKER_PILL_STYLES: Record<
   }
 > = {
   WARNING: {
-    container: 'border-amber-500/35 bg-amber-950/35 text-amber-200',
-    dot: 'bg-[#f59e0b]',
+    container: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+    dot: 'bg-amber-400 studio-led-active',
     label: 'text-amber-300',
     icon: AlertTriangle,
   },
   OVERLOAD: {
-    container: 'border-red-500/40 bg-red-950/40 text-red-200',
-    dot: 'bg-[#ef4444]',
+    container: 'border-red-500/30 bg-red-500/10 text-red-200',
+    dot: 'bg-red-400 studio-led-active',
     label: 'text-red-300',
     icon: ShieldAlert,
   },
   SHORT_CIRCUIT: {
-    container: 'border-red-500/60 bg-red-950/60 text-red-100',
-    dot: 'bg-[#ef4444]',
+    container: 'border-red-500/50 bg-red-500/15 text-red-100',
+    dot: 'bg-red-500 studio-led-active',
     label: 'text-red-200',
     icon: Zap,
   },
   PROTECTED: {
-    container: 'border-red-500/45 bg-red-950/45 text-red-200',
-    dot: 'bg-[#ef4444]',
-    label: 'text-red-300',
+    container: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-200',
+    dot: 'bg-cyan-400 studio-led-active',
+    label: 'text-cyan-300',
     icon: ShieldAlert,
   },
   RESET: {
-    container: 'border-cyan-500/30 bg-cyan-950/30 text-cyan-200',
-    dot: 'bg-[#22d3ee]',
+    container: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200',
+    dot: 'bg-cyan-400',
     label: 'text-cyan-300',
     icon: RotateCcw,
   },
@@ -69,7 +68,7 @@ export function FaultTimelineStrip({
   overloadTripDurationMs,
   faultMarkers,
   state = 'NORMAL',
-  presentationMode = false,
+  presentationMode: _presentationMode = false,
   className = '',
 }: FaultTimelineStripProps) {
   const marginDelta = currentAmps - thresholdAmps;
@@ -80,247 +79,114 @@ export function FaultTimelineStrip({
 
   const marginColorClass = isOverThreshold
     ? state === 'WARNING'
-      ? 'text-[#f59e0b]'
-      : 'text-[#ef4444]'
+      ? 'text-amber-400'
+      : 'text-red-400'
     : state === 'IDLE'
       ? 'text-slate-300'
-      : 'text-[#22d3ee]';
+      : 'text-cyan-400';
 
   const peakOverThreshold = peakCurrentAmps > thresholdAmps;
   const peakColorClass = peakOverThreshold
-    ? 'text-[#ef4444]'
+    ? 'text-red-400'
     : state === 'IDLE'
       ? 'text-slate-200'
-      : 'text-[#22d3ee]';
+      : 'text-cyan-400';
 
   const safeDuration = overloadTripDurationMs > 0 ? overloadTripDurationMs : 1;
   const persistenceRatio = Math.min(
     1,
     Math.max(0, overloadElapsedMs / safeDuration),
   );
-  const persistencePercent = Math.round(persistenceRatio * 100);
 
-  const persistenceBarColor =
-    persistenceRatio >= 0.75 || state === 'OVERLOAD' || state === 'PROTECTED'
-      ? 'bg-[#ef4444]'
-      : persistenceRatio > 0 || state === 'WARNING'
-        ? 'bg-[#f59e0b]'
-        : 'bg-[#22d3ee]';
-
-  const persistenceStatusLabel =
-    state === 'PROTECTED' || persistenceRatio >= 1
-      ? 'TRIPPED'
-      : overloadElapsedMs > 0
-        ? 'ACCUMULATING'
-        : 'STANDBY';
+  const recentMarkers = faultMarkers.slice(-5);
 
   return (
     <section
-      aria-label="Fault metrics and chronological fault event timeline"
-      className={`rounded-xl border border-slate-800 bg-[#0f1522] shadow-lg shadow-black/30 ${
-        presentationMode ? 'p-5' : 'p-4'
-      } ${className}`}
+      data-animate="panel"
+      aria-label="Fault Timeline and Telemetry Margin"
+      className={`studio-card dg-entrance p-4 sm:p-5 ${className}`}
     >
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {/* Peak Simulated Current */}
-        <div className="rounded-lg border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={`font-medium uppercase tracking-wider text-slate-400 ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Peak Simulated Current
-            </span>
-            <Gauge className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cyan-400">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
-          <div className="mt-1 flex items-baseline justify-between gap-2">
-            <span
-              className={`font-mono font-semibold tabular-nums ${
-                presentationMode ? 'text-xl' : 'text-lg'
-              } ${peakColorClass}`}
-            >
-              {peakCurrentAmps.toFixed(2)} A
-            </span>
-            <span
-              className={`font-mono text-slate-500 tabular-nums ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Limit {thresholdAmps.toFixed(2)} A
-            </span>
+          <div>
+            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+              FAULT INCIDENT TIMELINE & THRESHOLD MARGIN
+            </h3>
           </div>
         </div>
 
-        {/* Threshold Margin */}
-        <div className="rounded-lg border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={`font-medium uppercase tracking-wider text-slate-400 ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Threshold Margin
-            </span>
-            <AlertTriangle
-              className={`h-3.5 w-3.5 ${
-                isOverThreshold ? 'text-[#f59e0b]' : 'text-slate-500'
-              }`}
-              aria-hidden="true"
-            />
-          </div>
-          <div className="mt-1 flex items-baseline justify-between gap-2">
-            <span
-              className={`font-mono font-semibold tabular-nums ${
-                presentationMode ? 'text-xl' : 'text-lg'
-              } ${marginColorClass}`}
-            >
-              {marginText}
-            </span>
-            <span
-              className={`font-mono text-slate-500 tabular-nums ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Now {currentAmps.toFixed(2)} A
-            </span>
-          </div>
-        </div>
-
-        {/* Overload Persistence Progress */}
-        <div className="rounded-lg border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={`font-medium uppercase tracking-wider text-slate-400 ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Overload Persistence
-            </span>
-            <span
-              className={`font-mono font-medium uppercase tracking-wider ${
-                presentationMode ? 'text-xs' : 'text-[10px]'
-              } ${
-                persistenceStatusLabel === 'TRIPPED'
-                  ? 'text-[#ef4444]'
-                  : persistenceStatusLabel === 'ACCUMULATING'
-                    ? 'text-[#f59e0b]'
-                    : 'text-slate-400'
-              }`}
-            >
-              {persistenceStatusLabel}
-            </span>
-          </div>
-
-          <div className="mt-1.5 flex items-center justify-between gap-2">
-            <div
-              role="progressbar"
-              aria-label="Overload persistence trip timer"
-              aria-valuemin={0}
-              aria-valuemax={overloadTripDurationMs}
-              aria-valuenow={Math.min(overloadElapsedMs, overloadTripDurationMs)}
-              className="h-2.5 flex-1 overflow-hidden rounded-full border border-slate-800 bg-slate-900"
-            >
-              <div
-                className={`h-full transition-[width] duration-150 ease-out ${persistenceBarColor}`}
-                style={{ width: `${persistencePercent}%` }}
-              />
-            </div>
-            <span
-              className={`min-w-[88px] text-right font-mono text-slate-300 tabular-nums ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              {(overloadElapsedMs / 1000).toFixed(2)}s /{' '}
-              {(overloadTripDurationMs / 1000).toFixed(2)}s
-            </span>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest">
+            PERSISTENCE:
+          </span>
+          <span className="font-mono text-xs font-bold text-white tabular-nums">
+            {(overloadElapsedMs / 1000).toFixed(2)}s / {(safeDuration / 1000).toFixed(2)}s
+          </span>
         </div>
       </div>
 
-      {/* Chronological Horizontal Fault Event Timeline */}
-      <div className="mt-3.5 border-t border-slate-800/80 pt-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span
-              className={`font-semibold uppercase tracking-wider ${
-                presentationMode ? 'text-xs' : 'text-[11px]'
-              }`}
-            >
-              Fault Event Timeline
-            </span>
-          </div>
-          <span
-            className={`font-mono text-slate-500 tabular-nums ${
-              presentationMode ? 'text-xs' : 'text-[11px]'
-            }`}
-          >
-            {faultMarkers.length}{' '}
-            {faultMarkers.length === 1 ? 'event' : 'events'}
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="studio-card-elevated p-3">
+          <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400 block mb-1">
+            CURRENT MARGIN
+          </span>
+          <span className={`font-mono text-base font-bold tabular-nums ${marginColorClass}`}>
+            {marginText}
           </span>
         </div>
 
-        {faultMarkers.length === 0 ? (
-          <div
-            className={`rounded-lg border border-dashed border-slate-800 bg-slate-950/40 px-3 py-2 font-mono text-slate-500 ${
-              presentationMode ? 'text-xs' : 'text-[11px]'
-            }`}
-          >
-            No fault transitions recorded yet — fault markers will appear here
-            chronologically.
-          </div>
-        ) : (
-          <div
-            className="flex items-center gap-2 overflow-x-auto pb-1"
-            role="list"
-            aria-label="Chronological fault transition pills"
-          >
-            {faultMarkers.map((marker) => {
-              const pillStyle = MARKER_PILL_STYLES[marker.type];
-              const Icon = pillStyle.icon;
+        <div className="studio-card-elevated p-3">
+          <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400 block mb-1">
+            PEAK DETECTED
+          </span>
+          <span className={`font-mono text-base font-bold tabular-nums ${peakColorClass}`}>
+            {peakCurrentAmps.toFixed(2)} A
+          </span>
+        </div>
 
-              return (
-                <div
-                  key={marker.id}
-                  role="listitem"
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-2.5 py-1.5 ${pillStyle.container}`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${pillStyle.dot}`}
-                    aria-hidden="true"
-                  />
-                  <Icon
-                    className={`h-3.5 w-3.5 shrink-0 ${pillStyle.label}`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`font-mono font-semibold uppercase tracking-wide ${
-                      presentationMode ? 'text-xs' : 'text-[11px]'
-                    } ${pillStyle.label}`}
-                  >
-                    {marker.label}
-                  </span>
-                  <span
-                    className={`font-mono text-slate-300/90 tabular-nums ${
-                      presentationMode ? 'text-xs' : 'text-[11px]'
-                    }`}
-                  >
-                    {marker.currentAmps.toFixed(2)} A
-                  </span>
-                  <span
-                    className={`font-mono text-slate-400 tabular-nums ${
-                      presentationMode ? 'text-xs' : 'text-[10px]'
-                    }`}
-                  >
-                    @{marker.elapsedSec.toFixed(1)}s
-                  </span>
-                </div>
-              );
-            })}
+        <div className="studio-card-elevated p-3">
+          <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400 block mb-1">
+            THERMAL RATIO
+          </span>
+          <div className="flex items-center gap-2 mt-1">
+            <div className="h-2 flex-1 rounded-full bg-black/40 overflow-hidden border border-white/[0.06]">
+              <div
+                className="h-full bg-cyan-400 rounded-full transition-all duration-200"
+                style={{ width: `${Math.round(persistenceRatio * 100)}%` }}
+              />
+            </div>
+            <span className="font-mono text-xs font-bold text-white tabular-nums">
+              {Math.round(persistenceRatio * 100)}%
+            </span>
           </div>
-        )}
+        </div>
       </div>
+
+      {recentMarkers.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-white/[0.06]">
+          <span className="font-mono text-[10px] text-slate-500 self-center uppercase tracking-widest mr-1">
+            RECENT TRIPS:
+          </span>
+          {recentMarkers.map((marker, i) => {
+            const style = MARKER_PILL_STYLES[marker.type];
+            const Icon = style.icon;
+            return (
+              <span
+                key={i}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${style.container}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                <Icon className="h-3 w-3" />
+                <span>{marker.type}</span>
+                <span className="opacity-70 tabular-nums">{marker.currentAmps.toFixed(2)}A</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
