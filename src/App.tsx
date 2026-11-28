@@ -1,5 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { ensureGsapRegistered, REDUCED_MOTION_QUERY } from './animations/motionConfig';
 import { useDashboardEntrance } from './animations/useDashboardMotion';
+
+ensureGsapRegistered();
 import { FaultTimelineStrip } from './components/charts/FaultTimelineStrip';
 import { LiveCurrentChart } from './components/charts/LiveCurrentChart';
 import { ScenarioControls } from './components/controls/ScenarioControls';
@@ -20,6 +26,7 @@ import { useSimulation } from './hooks/useSimulation';
 export default function App() {
   const scopeRef = useRef<HTMLDivElement>(null);
   const asciiRef = useRef<GradientASCIIHandle>(null);
+  const asciiContainerRef = useRef<HTMLDivElement>(null);
   const [presentationMode, setPresentationMode] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
   const [introActive, setIntroActive] = useState(true);
@@ -36,6 +43,52 @@ export default function App() {
 
   useDashboardEntrance(scopeRef, !introOpen && landingRevealed);
 
+  // Scroll-driven arc opacity reduction: as user scrolls down from landing page,
+  // the opacity of the arc from the center reduces to reveal the deep black background.
+  useGSAP(
+    () => {
+      if (!landingRevealed || presentationMode || !asciiContainerRef.current) return;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+
+      if (prefersReduced) return;
+
+      const heroEl = document.getElementById('hero-section');
+      if (!heroEl) return;
+
+      // Start at full landing opacity at the top of the page
+      gsap.set(asciiContainerRef.current, { opacity: 1 });
+
+      const st = ScrollTrigger.create({
+        trigger: heroEl,
+        start: 'top top',
+        end: 'bottom 20%',
+        scrub: 0.6,
+        animation: gsap.to(asciiContainerRef.current, {
+          opacity: 0,
+          ease: 'power1.out',
+        }),
+      });
+
+      return () => {
+        st.kill();
+      };
+    },
+    { dependencies: [landingRevealed, presentationMode] }
+  );
+
+  // In presentation mode, fade out background arc immediately for uncluttered workstation view
+  useEffect(() => {
+    if (!asciiContainerRef.current) return;
+    if (presentationMode) {
+      gsap.to(asciiContainerRef.current, { opacity: 0, duration: 0.3 });
+    } else if (window.scrollY === 0) {
+      gsap.to(asciiContainerRef.current, { opacity: 1, duration: 0.3 });
+    }
+  }, [presentationMode]);
+
   const handleTogglePresentationMode = useCallback(() => {
     setPresentationMode((prev) => {
       const next = !prev;
@@ -49,6 +102,9 @@ export default function App() {
   }, []);
 
   const handleReplayBoot = useCallback(() => {
+    if (asciiContainerRef.current) {
+      gsap.set(asciiContainerRef.current, { opacity: 1 });
+    }
     setLandingRevealed(false);
     setIntroActive(true);
   }, []);
@@ -84,7 +140,10 @@ export default function App() {
       className="min-h-screen bg-[#07080b] text-slate-100 flex flex-col font-sans relative overflow-x-hidden"
     >
       {/* Persistent Master WebGL Gradient ASCII Canvas (React Bits) */}
-      <div className="fixed inset-0 z-0 pointer-events-auto select-none">
+      <div
+        ref={asciiContainerRef}
+        className="fixed inset-0 z-0 pointer-events-auto select-none will-change-[opacity]"
+      >
         <GradientASCII
           ref={asciiRef}
           colors={['#00f0ff', '#1e3fd8', '#07080b', '#38bdf8', '#f59e0b']}

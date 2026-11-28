@@ -25,11 +25,12 @@ export function StudioHero({
 
   return (
     <section
+      id="hero-section"
       aria-label="DC GUARD Introduction and Mission Overview"
       className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/[0.06] overflow-hidden"
     >
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/[0.04] blur-[140px] pointer-events-none rounded-full z-0" />
+      {/* Background ambient lighting arc */}
+      <div className="hero-center-arc absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-cyan-500/[0.05] blur-[140px] pointer-events-none rounded-full z-0" />
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 text-center relative z-10">
         {/* Micro-status pill (Bonanza Studios inspired) */}
